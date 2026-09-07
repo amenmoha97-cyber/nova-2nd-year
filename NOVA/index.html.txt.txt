@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA - Academic Portal</title>
+    
+    <!-- أيقونة الموقع في المتصفح -->
+    <link rel="icon" type="image/jpeg" href="logo.jpg">
+    
+    <!-- الخطوط والأيقونات -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* نظام الألوان: أسود + ذهبي + بيج */
+            --bg-black: #080808;           
+            --card-black: #121110;         
+            --gold-primary: #D4AF37;       
+            --gold-secondary: #C5A059;     
+            --gold-gradient: linear-gradient(135deg, #F3E5AB 0%, #D4AF37 50%, #AA7C11 100%);
+            --beige-main: #F5EBE0;         
+            --beige-card: #1C1917;         
+            --beige-light: #E8D8C8;        
+            --border-gold: rgba(212, 175, 55, 0.35);
+            --error-red: #E74C3C;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', 'Poppins', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-black);
+            color: var(--beige-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* نافذة تسجيل الدخول وانشاء الحساب */
+        .auth-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 5, 5, 0.96);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+
+        .auth-box {
+            background: var(--card-black);
+            border: 1.5px solid var(--gold-primary);
+            padding: 2.2rem;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2);
+        }
+
+        .auth-logo {
+            width: 110px;
+            height: 110px;
+            border-radius: 18px;
+            object-fit: cover;
+            border: 2px solid var(--gold-primary);
+            margin-bottom: 1rem;
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .auth-logo:hover {
+            transform: scale(1.05);
+        }
+
+        .auth-box h2 {
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 2.3rem;
+            letter-spacing: 2px;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+        }
+
+        .credits-text {
+            color: var(--beige-light);
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            font-family: 'Poppins', sans-serif;
+            line-height: 1.5;
+            opacity: 0.95;
+        }
+
+        .auth-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-gold);
+            padding-bottom: 8px;
+        }
+
+        .auth-tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--beige-light);
+            padding: 0.6rem;
+            font-size: 0.95rem;
+            font-weight: bold;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: 0.3s;
+        }
+
+        .auth-tab-btn.active {
+            color: var(--gold-primary);
+            border-bottom-color: var(--gold-primary);
+        }
+
+        .input-group {
+            margin-bottom: 1.1rem;
+            text-align: right;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            color: var(--beige-main);
+            font-size: 0.88rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-gold);
+            background: #181614;
+            color: var(--beige-main);
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+
+        .btn-gold {
+            width: 100%;
+            padding: 0.85rem;
+            background: var(--gold-gradient);
+            color: #0A0A0A;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .btn-gold:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .alert-msg {
+            color: var(--error-red);
+            font-size: 0.85rem;
+            margin-top: 0.8rem;
+            display: none;
+        }
+
+        /* الهيدر العلوي */
+        header {
+            background: var(--card-black);
+            border-bottom: 1px solid var(--border-gold);
+            padding: 0.8rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .site-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            border: 1.5px solid var(--gold-primary);
+            object-fit: cover;
+            box-shadow: 0 0 12px rgba(212, 175, 55, 0.25);
+        }
+
+        .brand-title {
+            background: var(--gold-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            font-size: 1.6rem;
+            font-family: 'Poppins', sans-serif;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+        }
+
+        .user-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-info {
+            font-size: 0.9rem;
+            color: var(--beige-main);
+            background: #1C1917;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            border: 1px solid var(--border-gold);
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: 1px solid var(--error-red);
+            color: var(--error-red);
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: var(--error-red);
+            color: #fff;
+        }
+
+        /* الحاوية الرئيسية */
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+            flex: 1;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border-gold);
+            padding-bottom: 12px;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            background: #181614;
+            border: 1px solid var(--border-gold);
+            color: var(--beige-main);
+            padding: 0.77rem 1.7rem;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab-btn.active, .tab-btn:hover {
+            background: var(--gold-gradient);
+            color: #0A0A0A;
+            border-color: var(--gold-primary);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        .section-title {
+            color: var(--gold-primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.5rem;
+            border-right: 4px solid var(--gold-primary);
+            padding-right: 12px;
+        }
+
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        /* بطاقات المواد */
+        .subject-card {
+            background: var(--beige-card);
+            border: 1px solid var(--border-gold);
+            border-radius: 14px;
+            padding: 1.2rem 1rem;
+            text-align: center;
+            transition: 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .subject-card:hover {
+            border-color: var(--gold-primary);
+            transform: translateY(-6px);
+            box-shadow: 0 8px 25px rgba(212, 175, 55, 0.2);
+            background: #24201C;
+        }
+
+        /* تنسيق غلاف المادة في الكارت */
+        .subject-cover-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 1px solid var(--border-gold);
+            margin-bottom: 0.8rem;
+            transition: transform 0.3s ease;
+        }
+
+        .subject-card:hover .subject-cover-img {
+            transform: scale(1.04);
+            border-color: var(--gold-primary);
+        }
+
+        .subject-card i {
+            font-size: 2.4rem;
+            color: var(--gold-primary);
+            margin-bottom: 0.9rem;
+            margin-top: 0.6rem;
+        }
+
+        .subject-card h3 {
+            color: var(--beige-main);
+            font-size: 1.15rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.88);
+            z-index: 500;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: var(--card-black);
+            border: 1.5px solid var(--gold-primary);
+            width: 90%;
+            max-width: 700px;
+            border-radius: 18px;
+            padding: 2rem;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .blocks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .block-card {
+            background: var(--beige-card);
+            border: 1px solid var(--border-gold);
+            padding: 1.2rem;
+            border-radius: 12px;
+            text-align: center;
+            transition: 0.3s;
+        }
+
+        .block-card:hover {
+            border-color: var(--gold-primary);
+            background: #24201C;
+        }
+
+        .block-card h4 {
+            color: var(--gold-primary);
+            margin-bottom: 0.4rem;
+        }
+
+        .close-btn {
+            background: var(--error-red);
+            color: white;
+            border: none;
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            float: left;
+        }
+
+        footer {
+            background: var(--card-black);
+            border-top: 1px solid var(--border-gold);
+            padding: 1.5rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        footer p {
+            color: var(--beige-light);
+            font-size: 0.9rem;
+            font-family: 'Poppins', sans-serif;
+            letter-spacing: 0.5px;
+        }
+
+        footer p span {
+            color: var(--gold-primary);
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- نافذة تسجيل الدخول / إنشاء حساب -->
+    <div class="auth-overlay" id="authOverlay">
+        <div class="auth-box">
+            <img src="logo.jpg" alt="NOVA Logo" class="auth-logo">
+            <h2>NOVA</h2>
+            <p class="credits-text">
+                This website was created by <b>Amin</b><br>
+                for Medical Students at East Port Said National University
+            </p>
+            
+            <div class="auth-tabs">
+                <button class="auth-tab-btn active" id="loginTabBtn" onclick="switchAuthMode('login')">Log In (دخول)</button>
+                <button class="auth-tab-btn" id="signupTabBtn" onclick="switchAuthMode('signup')">Sign Up (حساب جديد)</button>
+            </div>
+
+            <form id="loginForm">
+                <div class="input-group">
+                    <label>الـ ID الجامعي أو الرقم القومي</label>
+                    <input type="text" id="loginId" required placeholder="أدخل ID الطالب أو الرقم القومي">
+                </div>
+                <div class="input-group">
+                    <label>كلمة السر</label>
+                    <input type="password" id="loginPassword" required placeholder="أدخل كلمة السر">
+                </div>
+                <button type="submit" class="btn-gold">تسجيل الدخول</button>
+                <div class="alert-msg" id="loginAlert"></div>
+            </form>
+
+            <form id="signupForm" style="display: none;">
+                <div class="input-group">
+                    <label>الاسم الكامل (الرباعي)</label>
+                    <input type="text" id="signupName" required placeholder="أدخل اسمك كما في الكارنيه">
+                </div>
+                <div class="input-group">
+                    <label>الـ ID الجامعي</label>
+                    <input type="text" id="signupStudentId" required placeholder="مثال: 202400123">
+                </div>
+                <div class="input-group">
+                    <label>الرقم القومي (14 رقم)</label>
+                    <input type="text" id="signupNationalId" maxlength="14" required placeholder="أدخل الـ 14 رقم">
+                </div>
+                <div class="input-group">
+                    <label>كلمة السر</label>
+                    <input type="password" id="signupPassword" required placeholder="إنشاء كلمة سر حسابك">
+                </div>
+                <button type="submit" class="btn-gold">إنشاء الحساب</button>
+                <div class="alert-msg" id="signupAlert"></div>
+            </form>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <header>
+        <div class="logo-container">
+            <img src="logo.jpg" alt="NOVA Logo" class="site-logo">
+            <span class="brand-title">NOVA</span>
+        </div>
+        <div class="user-control">
+            <span class="user-info" id="userInfoDisplay">أهلاً بك</span>
+            <button class="logout-btn" onclick="logout()">خروج <i class="fa-solid fa-right-from-bracket"></i></button>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="showSection('core')">المواد الأساسية</button>
+            <button class="tab-btn" onclick="showSection('extra')">المواد الإضافية</button>
+            <button class="tab-btn" onclick="showSection('portfolio')">البورتفوليو</button>
+        </div>
+
+        <!-- 1. المواد الأساسية -->
+        <div id="coreSection">
+            <h2 class="section-title">المواد الأساسية (Core Subjects)</h2>
+            <div class="grid-container">
+                <div class="subject-card" onclick="openBlocks('Anatomy')"><i class="fa-solid fa-bone"></i><h3>Anatomy</h3></div>
+                <div class="subject-card" onclick="openBlocks('Biochemistry')"><i class="fa-solid fa-flask"></i><h3>Biochemistry</h3></div>
+                <div class="subject-card" onclick="openBlocks('Parasitology')"><i class="fa-solid fa-microscope"></i><h3>Parasitology</h3></div>
+                
+                <!-- مادة Pathology بغلاف الصورة -->
+                <div class="subject-card" onclick="openBlocks('Pathology')">
+                    <img src="pathology-cover.jpg" alt="Pathology Cover" class="subject-cover-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <i class="fa-solid fa-vial-virus" style="display:none;"></i>
+                    <h3>Pathology</h3>
+                </div>
+
+                <div class="subject-card" onclick="openBlocks('Physiology')"><i class="fa-solid fa-heart-pulse"></i><h3>Physiology</h3></div>
+                <div class="subject-card" onclick="openBlocks('Pharmacology')"><i class="fa-solid fa-pills"></i><h3>Pharmacology</h3></div>
+                <div class="subject-card" onclick="openBlocks('Microbiology')"><i class="fa-solid fa-virus"></i><h3>Microbiology</h3></div>
+                <div class="subject-card" onclick="openBlocks('Histology')"><i class="fa-solid fa-dna"></i><h3>Histology</h3></div>
+                
+                <!-- مادة Community بغلاف الصورة الجديد -->
+                <div class="subject-card" onclick="openBlocks('Community')">
+                    <img src="community-cover.jpg" alt="Community Cover" class="subject-cover-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                    <i class="fa-solid fa-users" style="display:none;"></i>
+                    <h3>Community</h3>
+                </div>
+
+                <div class="subject-card" onclick="openBlocks('Family')"><i class="fa-solid fa-house-chimney-medical"></i><h3>Family</h3></div>
+            </div>
+        </div>
+
+        <!-- 2. المواد الإضافية -->
+        <div id="extraSection" style="display: none;">
+            <h2 class="section-title">مواد تُضاف للمجموع</h2>
+            <div class="grid-container">
+                <div class="subject-card" onclick="openBlocks('Skill Lab 1')"><i class="fa-solid fa-user-doctor"></i><h3>Skill Lab 1</h3></div>
+                <div class="subject-card" onclick="openBlocks('Skill Lab 2')"><i class="fa-solid fa-kit-medical"></i><h3>Skill Lab 2</h3></div>
+                <div class="subject-card" onclick="openBlocks('Research')"><i class="fa-solid fa-book-bookmark"></i><h3>Research</h3></div>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 2rem;">مواد لا تُضاف للمجموع</h2>
+            <div class="grid-container">
+                <div class="subject-card" onclick="openBlocks('Field 1')"><i class="fa-solid fa-map-location-dot"></i><h3>Field 1</h3></div>
+                <div class="subject-card" onclick="openBlocks('Field 2')"><i class="fa-solid fa-location-dot"></i><h3>Field 2</h3></div>
+                <div class="subject-card" onclick="openBlocks('English')"><i class="fa-solid fa-language"></i><h3>English</h3></div>
+                <div class="subject-card" onclick="openBlocks('قضايا مجتمعية')"><i class="fa-solid fa-handshake"></i><h3>قضايا مجتمعية</h3></div>
+                <div class="subject-card" onclick="openBlocks('جودة')"><i class="fa-solid fa-award"></i><h3>جودة</h3></div>
+                <div class="subject-card" onclick="openBlocks('تنمية ذاتية')"><i class="fa-solid fa-brain"></i><h3>تنمية ذاتية</h3></div>
+            </div>
+        </div>
+
+        <!-- 3. قسم البورتفوليو -->
+        <div id="portfolioSection" style="display: none;">
+            <h2 class="section-title">قسم البورتفوليو (Portfolio)</h2>
+            <div class="grid-container">
+                <script>
+                    for(let i=1; i<=6; i++) {
+                        document.write(`
+                            <div class="subject-card" onclick="openPortfolioBlock('B${i}')">
+                                <i class="fa-solid fa-folder-open"></i>
+                                <h3>Portfolio B${i}</h3>
+                            </div>
+                        `);
+                    }
+                </script>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة المودال B1-B6 -->
+    <div class="modal" id="blocksModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('blocksModal')">إغلاق</button>
+            <h2 id="modalSubjectTitle" style="color: var(--gold-primary); margin-bottom: 1rem;"></h2>
+            <div class="blocks-grid">
+                <div class="block-card"><h4>B1</h4><p style="font-size:0.85rem; color: var(--beige-light);">الملفات والصور</p></div>
+                <div class="block-card"><h4>B2</h4><p style="font-size:0.85rem; color: var(--beige-light);">الملفات والصور</p></div>
+                <div class="block-card"><h4>B3</h4><p style="font-size:0.85rem; color: var(--beige-light);">الملفات والصور</p></div>
+                <div class="block-card"><h4>B4</h4><p style="font-size:0.85rem; color: var(--beige-light);">الملفات والصور</p></div>
+                <div class="block-card"><h4>B5</h4><p style="font-size:0.85rem; color: var(--beige-light);">الملفات والصور</p></div>
+                <div class="block-card"><h4>B6</h4><p style="font-size:0.85rem; color: var(--beige-light);">الملفات والصور</p></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة تفاصيل البورتفوليو -->
+    <div class="modal" id="portfolioModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('portfolioModal')">إغلاق</button>
+            <h2 id="portfolioTitle" style="color: var(--gold-primary); margin-bottom: 1rem;"></h2>
+            <div style="display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem;">
+                <div class="block-card" style="text-align: right;">
+                    <h4 style="color:var(--gold-primary);">📁 شكل البورتفوليو</h4>
+                    <p style="font-size: 0.88rem; color: var(--beige-light);">تحميل النماذج وقوالب الملفات.</p>
+                </div>
+                <div class="block-card" style="text-align: right;">
+                    <h4 style="color:var(--gold-primary);">❓ أسئلة Incision</h4>
+                    <p style="font-size: 0.88rem; color: var(--beige-light);">أسئلة وملفات Incision المعتمدة.</p>
+                </div>
+                <div class="block-card" style="text-align: right;">
+                    <h4 style="color:var(--gold-primary);">📝 أسئلة Formative</h4>
+                    <p style="font-size: 0.88rem; color: var(--beige-light);">نماذج واختبارات Formative المقررة.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>This website was created by <span>Amin</span> for Medical Students at <span>East Port Said National University</span></p>
+    </footer>
+
+    <script>
+        window.onload = function() {
+            const activeUser = JSON.parse(localStorage.getItem('nova_active_user'));
+            if(activeUser) {
+                showMainApp(activeUser.name);
+            }
+        };
+
+        function switchAuthMode(mode) {
+            const loginForm = document.getElementById('loginForm');
+            const signupForm = document.getElementById('signupForm');
+            const loginBtn = document.getElementById('loginTabBtn');
+            const signupBtn = document.getElementById('signupTabBtn');
+
+            if(mode === 'login') {
+                loginForm.style.display = 'block';
+                signupForm.style.display = 'none';
+                loginBtn.classList.add('active');
+                signupBtn.classList.remove('active');
+            } else {
+                loginForm.style.display = 'none';
+                signupForm.style.display = 'block';
+                signupBtn.classList.add('active');
+                loginBtn.classList.remove('active');
+            }
+        }
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('signupName').value.trim();
+            const studentId = document.getElementById('signupStudentId').value.trim();
+            const nationalId = document.getElementById('signupNationalId').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const alertBox = document.getElementById('signupAlert');
+
+            if(nationalId.length !== 14) {
+                alertBox.innerText = 'الرقم القومي يجب أن يتكون من 14 رقم بالضبط.';
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('nova_registered_users')) || [];
+
+            const existingUser = users.find(u => u.studentId === studentId || u.nationalId === nationalId);
+            if(existingUser) {
+                alertBox.innerText = 'هذا الـ ID أو الرقم القومي مسجل بالفعل!';
+                alertBox.style.display = 'block';
+                return;
+            }
+
+            const newUser = { name, studentId, nationalId, password };
+            users.push(newUser);
+            localStorage.setItem('nova_registered_users', JSON.stringify(users));
+            localStorage.setItem('nova_active_user', JSON.stringify(newUser));
+
+            alertBox.style.display = 'none';
+            showMainApp(newUser.name);
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const loginId = document.getElementById('loginId').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const alertBox = document.getElementById('loginAlert');
+
+            let users = JSON.parse(localStorage.getItem('nova_registered_users')) || [];
+
+            const matchedUser = users.find(u => (u.studentId === loginId || u.nationalId === loginId) && u.password === password);
+
+            if(matchedUser) {
+                localStorage.setItem('nova_active_user', JSON.stringify(matchedUser));
+                alertBox.style.display = 'none';
+                showMainApp(matchedUser.name);
+            } else {
+                alertBox.innerText = 'البيانات غير صحيحة، أو الحساب غير موجود. يرجى إنشاء حساب أولاً.';
+                alertBox.style.display = 'block';
+            }
+        });
+
+        function showMainApp(userName) {
+            document.getElementById('userInfoDisplay').innerText = `الطالب: ${userName}`;
+            document.getElementById('authOverlay').style.display = 'none';
+        }
+
+        function logout() {
+            localStorage.removeItem('nova_active_user');
+            location.reload();
+        }
+
+        function showSection(section) {
+            document.getElementById('coreSection').style.display = section === 'core' ? 'block' : 'none';
+            document.getElementById('extraSection').style.display = section === 'extra' ? 'block' : 'none';
+            document.getElementById('portfolioSection').style.display = section === 'portfolio' ? 'block' : 'none';
+            
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function openBlocks(subjectName) {
+            document.getElementById('modalSubjectTitle').innerText = subjectName;
+            document.getElementById('blocksModal').style.display = 'flex';
+        }
+
+        function openPortfolioBlock(blockName) {
+            document.getElementById('portfolioTitle').innerText = `تفاصيل Portfolio - ${blockName}`;
+            document.getElementById('portfolioModal').style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+    </script>
+</body>
+</html>
