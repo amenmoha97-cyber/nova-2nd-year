@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NOVA - Academic Portal</title>
     
-    <!-- أيقونة الموقع في المتصفح -->
+    <!-- أيقونة المتصفح -->
     <link rel="icon" type="image/jpeg" href="logo.jpg">
     
     <!-- الخطوط والأيقونات -->
@@ -14,7 +14,6 @@
     
     <style>
         :root {
-            /* نظام الألوان: أسود + ذهبي + بيج */
             --bg-black: #080808;           
             --card-black: #121110;         
             --gold-primary: #D4AF37;       
@@ -42,7 +41,7 @@
             flex-direction: column;
         }
 
-        /* نافذة تسجيل الدخول وانشاء الحساب */
+        /* نافذة تسجيل الدخول */
         .auth-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
@@ -74,11 +73,6 @@
             border: 2px solid var(--gold-primary);
             margin-bottom: 1rem;
             box-shadow: 0 0 20px rgba(212, 175, 55, 0.3);
-            transition: transform 0.3s ease;
-        }
-
-        .auth-logo:hover {
-            transform: scale(1.05);
         }
 
         .auth-box h2 {
@@ -302,7 +296,6 @@
             margin-bottom: 3rem;
         }
 
-        /* بطاقات المواد */
         .subject-card {
             background: var(--beige-card);
             border: 1px solid var(--border-gold);
@@ -325,7 +318,6 @@
             background: #24201C;
         }
 
-        /* تنسيق غلاف المادة في الكارت */
         .subject-cover-img {
             width: 100%;
             height: 140px;
@@ -333,12 +325,6 @@
             border-radius: 10px;
             border: 1px solid var(--border-gold);
             margin-bottom: 0.8rem;
-            transition: transform 0.3s ease;
-        }
-
-        .subject-card:hover .subject-cover-img {
-            transform: scale(1.04);
-            border-color: var(--gold-primary);
         }
 
         .subject-card i {
@@ -436,7 +422,7 @@
     <!-- نافذة تسجيل الدخول / إنشاء حساب -->
     <div class="auth-overlay" id="authOverlay">
         <div class="auth-box">
-            <img src="logo.jpg" alt="NOVA Logo" class="auth-logo">
+            <img src="logo.jpg" alt="NOVA Logo" class="auth-logo" onerror="this.src='https://via.placeholder.com/110/D4AF37/080808?text=NOVA'">
             <h2>NOVA</h2>
             <p class="credits-text">
                 This website was created by <b>Amin</b><br>
@@ -487,7 +473,7 @@
     <!-- الشريط العلوي -->
     <header>
         <div class="logo-container">
-            <img src="logo.jpg" alt="NOVA Logo" class="site-logo">
+            <img src="logo.jpg" alt="NOVA Logo" class="site-logo" onerror="this.src='https://via.placeholder.com/48/D4AF37/080808?text=N'">
             <span class="brand-title">NOVA</span>
         </div>
         <div class="user-control">
@@ -499,9 +485,9 @@
     <!-- المحتوى الرئيسي -->
     <div class="container">
         <div class="nav-tabs">
-            <button class="tab-btn active" onclick="showSection('core')">المواد الأساسية</button>
-            <button class="tab-btn" onclick="showSection('extra')">المواد الإضافية</button>
-            <button class="tab-btn" onclick="showSection('portfolio')">البورتفوليو</button>
+            <button class="tab-btn active" onclick="showSection('core', event)">المواد الأساسية</button>
+            <button class="tab-btn" onclick="showSection('extra', event)">المواد الإضافية</button>
+            <button class="tab-btn" onclick="showSection('portfolio', event)">البورتفوليو</button>
         </div>
 
         <!-- 1. المواد الأساسية -->
@@ -512,7 +498,7 @@
                 <div class="subject-card" onclick="openBlocks('Biochemistry')"><i class="fa-solid fa-flask"></i><h3>Biochemistry</h3></div>
                 <div class="subject-card" onclick="openBlocks('Parasitology')"><i class="fa-solid fa-microscope"></i><h3>Parasitology</h3></div>
                 
-                <!-- مادة Pathology بغلاف الصورة -->
+                <!-- مادة Pathology -->
                 <div class="subject-card" onclick="openBlocks('Pathology')">
                     <img src="pathology-cover.jpg" alt="Pathology Cover" class="subject-cover-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                     <i class="fa-solid fa-vial-virus" style="display:none;"></i>
@@ -524,7 +510,7 @@
                 <div class="subject-card" onclick="openBlocks('Microbiology')"><i class="fa-solid fa-virus"></i><h3>Microbiology</h3></div>
                 <div class="subject-card" onclick="openBlocks('Histology')"><i class="fa-solid fa-dna"></i><h3>Histology</h3></div>
                 
-                <!-- مادة Community بغلاف الصورة الجديد -->
+                <!-- مادة Community -->
                 <div class="subject-card" onclick="openBlocks('Community')">
                     <img src="community-cover.jpg" alt="Community Cover" class="subject-cover-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                     <i class="fa-solid fa-users" style="display:none;"></i>
@@ -559,16 +545,12 @@
         <div id="portfolioSection" style="display: none;">
             <h2 class="section-title">قسم البورتفوليو (Portfolio)</h2>
             <div class="grid-container">
-                <script>
-                    for(let i=1; i<=6; i++) {
-                        document.write(`
-                            <div class="subject-card" onclick="openPortfolioBlock('B${i}')">
-                                <i class="fa-solid fa-folder-open"></i>
-                                <h3>Portfolio B${i}</h3>
-                            </div>
-                        `);
-                    }
-                </script>
+                <div class="subject-card" onclick="openPortfolioBlock('B1')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B1</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B2')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B2</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B3')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B3</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B4')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B4</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B5')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B5</h3></div>
+                <div class="subject-card" onclick="openPortfolioBlock('B6')"><i class="fa-solid fa-folder-open"></i><h3>Portfolio B6</h3></div>
             </div>
         </div>
     </div>
@@ -704,14 +686,16 @@
             location.reload();
         }
 
-        function showSection(section) {
+        function showSection(section, evt) {
             document.getElementById('coreSection').style.display = section === 'core' ? 'block' : 'none';
             document.getElementById('extraSection').style.display = section === 'extra' ? 'block' : 'none';
             document.getElementById('portfolioSection').style.display = section === 'portfolio' ? 'block' : 'none';
             
             const buttons = document.querySelectorAll('.tab-btn');
             buttons.forEach(btn => btn.classList.remove('active'));
-            event.target.classList.add('active');
+            if(evt && evt.currentTarget) {
+                evt.currentTarget.classList.add('active');
+            }
         }
 
         function openBlocks(subjectName) {
